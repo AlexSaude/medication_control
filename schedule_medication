@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const ControleMedicamentosApp());
+}
+
+class ControleMedicamentosApp extends StatelessWidget {
+  const ControleMedicamentosApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Controle de Medicamentos',
+      theme: ThemeData(primarySwatch: Colors.teal),
+      home: const ListaMedicamentosPage(),
+    );
+  }
+}
+
+class ListaMedicamentosPage extends StatefulWidget {
+  const ListaMedicamentosPage({super.key});
+
+  @override
+  State<ListaMedicamentosPage> createState() => _ListaMedicamentosPageState();
+}
+
+class _ListaMedicamentosPageState extends State<ListaMedicamentosPage> {
+  final List<Map<String, dynamic>> _medicamentos = [];
+  final TextEditingController _nomeController = TextEditingController();
+  final TextEditingController _horarioController = TextEditingController();
+
+  void _adicionarMedicamento() {
+    final nome = _nomeController.text.trim();
+    final horario = _horarioController.text.trim();
+
+    if (nome.isNotEmpty && horario.isNotEmpty) {
+      setState(() {
+        _medicamentos.add({
+          'nome': nome,
+          'horario': horario,
+          'tomado': false,
+        });
+      });
+      _nomeController.clear();
+      _horarioController.clear();
+      Navigator.pop(context);
+    }
+  }
+
+  void _mostrarDialogoAdicionar() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Novo Medicamento'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _nomeController,
+              decoration: const InputDecoration(labelText: 'Nome'),
+            ),
+            TextField(
+              controller: _horarioController,
+              decoration: const InputDecoration(labelText: 'Horário (ex: 08:00)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: Navigator.of(context).pop, child: const Text('Cancelar')),
+          ElevatedButton(onPressed: _adicionarMedicamento, child: const Text('Salvar')),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Controle de Medicamentos'),
+      ),
+      body: _medicamentos.isEmpty
+          ? const Center(child: Text('Nenhum medicamento cadastrado.'))
+          : ListView.builder(
+              itemCount: _medicamentos.length,
+              itemBuilder: (context, index) {
+                final med = _medicamentos[index];
+                return Card(
+                  margin: const EdgeInsets.all(8),
+                  child: ListTile(
+                    title: Text(med['nome']),
+                    subtitle: Text('Horário: ${med['horario']}'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.red),
+                      onPressed: () {
+                        setState(() {
+                          _medicamentos.removeAt(index);
+                        });
+                      },
+                    ),
+                    leading: Checkbox(
+                      value: med['tomado'],
+                      onChanged: (value) {
+                        setState(() {
+                          med['tomado'] = value!;
+                        });
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _mostrarDialogoAdicionar,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
